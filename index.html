@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#EA580C" />
+  <title>Kanban SBM Fundição — Gestão à Vista da Produção</title>
+  <link rel="icon" href="./logo-sbm.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0a0c10',
+              900: '#0f1117',
+              850: '#161922',
+              800: '#1c2030',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --color-bg-dark: #0a0c10;
+      --color-bg-section: #0f1117;
+      --color-bg-card: #161922;
+      --color-primary: #EA580C;
+      --color-primary-end: #F97316;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--color-bg-dark);
+      color: #E5E7EB;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #EA580C 0%, #FB923C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sbm-card {
+      background: #161922;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .sbm-card:hover {
+      border-color: rgba(234, 88, 12, 0.35);
+      box-shadow: 0 0 32px rgba(234, 88, 12, 0.12);
+    }
+
+    .hero-glow {
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(234, 88, 12, 0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 35% at 85% 25%, rgba(249, 115, 22, 0.09) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 35% at 15% 40%, rgba(234, 88, 12, 0.07) 0%, transparent 65%);
+    }
+
+    .tv-bezel {
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.75),
+        0 0 50px -12px rgba(234, 88, 12, 0.18),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .desktop-bezel {
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Realistic iPhone 16 Pro Titanium Hardware Frame */
+    .iphone-chassis {
+      position: relative;
+      width: 332px;
+      max-width: 100%;
+      border-radius: 52px;
+      padding: 4px;
+      background: linear-gradient(145deg, #52555e 0%, #2a2d34 25%, #17191e 55%, #3d4049 85%, #5b5e68 100%);
+      box-shadow:
+        0 32px 70px -12px rgba(0, 0, 0, 0.85),
+        0 0 40px -10px rgba(234, 88, 12, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hardware side buttons */
+    .iphone-btn-action {
+      position: absolute;
+      left: -3.5px;
+      top: 104px;
+      width: 3.5px;
+      height: 22px;
+      border-radius: 2px 0 0 2px;
+      background: linear-gradient(180deg, #71747e, #33363f);
+    }
+
+    .iphone-btn-vol-up {
+      position: absolute;
+      left: -3.5px;
+      top: 146px;
+      width: 3.5px;
+      height: 44px;
+      border-radius: 2px 0 0 2px;
+      background: linear-gradient(180deg, #71747e, #33363f);
+    }
+
+    .iphone-btn-vol-down {
+      position: absolute;
+      left: -3.5px;
+      top: 202px;
+      width: 3.5px;
+      height: 44px;
+      border-radius: 2px 0 0 2px;
+      background: linear-gradient(180deg, #71747e, #33363f);
+    }
+
+    .iphone-btn-power {
+      position: absolute;
+      right: -3.5px;
+      top: 168px;
+      width: 3.5px;
+      height: 66px;
+      border-radius: 0 2px 2px 0;
+      background: linear-gradient(180deg, #71747e, #33363f);
+    }
+
+    .iphone-bezel {
+      position: relative;
+      border-radius: 48px;
+      background: #060608;
+      padding: 10px;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    }
+
+    .iphone-speaker {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 3px;
+      border-radius: 9999px;
+      background: #1b1c22;
+      z-index: 10;
+    }
+
+    .iphone-screen {
+      position: relative;
+      height: 642px;
+      border-radius: 39px;
+      overflow: hidden;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .iphone-dynamic-island {
+      width: 96px;
+      height: 26px;
+      background: #050507;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .iphone-camera-lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #3b82f6 0%, #1e1b4b 45%, #020617 85%);
+      box-shadow: 0 0 0 1.5px #18181b;
+    }
+
+    /* Subtle scrollbar inside iPhone screen */
+    .iphone-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .iphone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+
+    @keyframes pulseSoft {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.45;
+      }
+    }
+
+    .animate-live-dot {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+
+    .footer-grid-bg {
+      background-color: #090b0f;
+      background-image:
+        radial-gradient(ellipse 55% 45% at 50% 100%, rgba(234, 88, 12, 0.14) 0%, transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .brand-strip-bg {
+      background:
+        repeating-linear-gradient(90deg,
+          rgba(234, 88, 12, 0.07) 0px,
+          rgba(234, 88, 12, 0.07) 1px,
+          transparent 1px,
+          transparent 6px),
+        linear-gradient(90deg, #1b0f08 0%, #3b1c0a 50%, #1b0f08 100%);
+    }
+  </style>
+</head>
+
+<body class="bg-[#0a0c10] text-slate-200 antialiased selection:bg-orange-500/30 selection:text-white">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0a0c10]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#visao-geral" class="flex items-center gap-3">
+        <div class="rounded-lg bg-white p-1 shadow-sm">
+          <img src="./logo-sbm.png" alt="SBM Fundição" class="h-8 w-auto object-contain" />
+        </div>
+        <div class="hidden sm:block">
+          <p class="font-display text-base font-extrabold leading-tight tracking-tight text-white">
+            Kanban <span class="text-orange-500">SBM Fundição</span>
+          </p>
+          <p class="text-[11px] font-medium text-slate-400">Gestão à Vista Industrial • Conde, PB</p>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
+        <a href="#regras-negocio" class="transition hover:text-orange-400">Regras de Negócio</a>
+        <a href="#demonstracao" class="transition hover:text-orange-400">Demonstração</a>
+        <a href="#funcionalidades" class="transition hover:text-orange-400">Funcionalidades</a>
+        <a href="#nuvem-aws" class="transition hover:text-orange-400">Nuvem AWS</a>
+        <a href="#contato" class="transition hover:text-orange-400">Contato</a>
+      </nav>
+
+      <a href="#demonstracao"
+        class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-lg shadow-orange-600/25 transition hover:-translate-y-0.5 hover:shadow-orange-600/40">
+        Ver Sistema ao Vivo
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="visao-geral" class="hero-glow relative overflow-hidden border-b border-white/5 bg-[#0a0c10]">
+    <div class="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:py-24">
+      <div
+        class="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold text-orange-400">
+        <span class="h-2 w-2 rounded-full bg-orange-500 animate-live-dot"></span>
+        Sistema Interno de Produção • SBM Fundição (Conde – PB)
+      </div>
+
+      <h1
+        class="font-display mx-auto mt-6 max-w-4xl text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+        Controle da Produção da Fundição <span class="text-gradient">em Tempo Real</span>
+      </h1>
+
+      <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Substitua fichas de papel e controles manuais por um painel visual conectado à fábrica.
+        Os operadores avançam <strong class="text-slate-200">Modelagem, Fundição, Acabamento e Pintura</strong> pelo
+        celular ou computador,
+        e a <strong class="text-slate-200">TV da produção</strong> atualiza na hora com prazos, desenhos e logomarcas
+        dos clientes.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+        <a href="#demonstracao"
+          class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/30 transition hover:-translate-y-0.5 hover:shadow-orange-600/45">
+          Testar Simulação Interativa
+        </a>
+        <a href="#regras-negocio"
+          class="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-7 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:border-orange-500/50 hover:bg-orange-500/10 hover:text-orange-300">
+          Ver Regras de Negócio
+        </a>
+      </div>
+
+      <!-- Barra de Indicadores (inspirada no site SBM) -->
+      <div
+        class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-6 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-5 backdrop-blur-md sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-white/10 sm:px-2">
+        <div class="sm:px-8">
+          <p class="font-display text-2xl font-extrabold text-white sm:text-3xl">4 <span
+              class="text-orange-500">Setores</span></p>
+          <p class="mt-1 text-xs text-slate-400">Do molde à pintura final</p>
+        </div>
+        <div class="sm:px-8">
+          <p class="font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">0 → 100<span
+              class="text-orange-500">%</span></p>
+          <p class="mt-1 text-xs text-slate-400">Avanço calculado sozinho</p>
+        </div>
+        <div class="sm:px-8">
+          <p class="font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">&lt; 3 <span
+              class="text-orange-500">seg</span></p>
+          <p class="mt-1 text-xs text-slate-400">Reflexo na TV do galpão</p>
+        </div>
+        <div class="sm:px-8">
+          <p class="font-display text-2xl font-extrabold text-white sm:text-3xl">AWS <span
+              class="text-orange-500">24h</span></p>
+          <p class="mt-1 text-xs text-slate-400">Nuvem segura no Brasil</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção 1: Regras de Negócio -->
+  <section id="regras-negocio" class="border-b border-white/5 bg-[#0f1117] py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-400">
+          Regras de Negócio
+        </span>
+        <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Como o sistema organiza a <span class="text-gradient">rotina da fundição</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+          Cada regra foi desenhada para refletir exatamente o processo produtivo da SBM Fundição, evitando erros de
+          preenchimento e atrasos invisíveis.
+        </p>
+      </div>
+
+      <!-- Fluxo visual dos 4 setores e 3 colunas -->
+      <div class="mt-12 grid gap-6 lg:grid-cols-12">
+        <!-- Card principal: Avanço por setor -->
+        <div class="sbm-card rounded-2xl p-6 sm:p-7 lg:col-span-7">
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white shadow-md shadow-orange-600/20">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">Progresso Automático pelos 4 Setores</h3>
+              <p class="text-xs text-slate-400">O operador só marca o status do setor — o percentual fecha sozinho</p>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-white/10 bg-[#0f1117] p-3.5 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Etapa 1</span>
+              <p class="mt-1 font-display text-sm font-bold text-white">Modelagem</p>
+              <p class="mt-1 text-[11px] text-slate-400">Até 25%</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-[#0f1117] p-3.5 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Etapa 2</span>
+              <p class="mt-1 font-display text-sm font-bold text-white">Fundição</p>
+              <p class="mt-1 text-[11px] text-slate-400">Até 25%</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-[#0f1117] p-3.5 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Etapa 3</span>
+              <p class="mt-1 font-display text-sm font-bold text-white">Acabamento</p>
+              <p class="mt-1 text-[11px] text-slate-400">Até 25%</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-[#0f1117] p-3.5 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Etapa 4</span>
+              <p class="mt-1 font-display text-sm font-bold text-white">Pintura</p>
+              <p class="mt-1 text-[11px] text-slate-400">Até 25%</p>
+            </div>
+          </div>
+
+          <div
+            class="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-[#0a0c10]/60 p-4 text-xs">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1 font-semibold text-slate-300">
+              Pendente = 0%
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-600/20 px-2.5 py-1 font-semibold text-orange-300">
+              Em Andamento = +12,5%
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-600/20 px-2.5 py-1 font-semibold text-emerald-300">
+              Concluído = +25%
+            </span>
+            <span class="text-slate-400 sm:ml-auto">Soma máxima de <strong class="text-white">100%</strong> ao finalizar
+              os 4 setores.</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Movimentação automática das colunas -->
+        <div class="sbm-card rounded-2xl p-6 sm:p-7 lg:col-span-5">
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white shadow-md shadow-orange-600/20">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">Colunas Inteligentes na TV</h3>
+              <p class="text-xs text-slate-400">Ninguém precisa arrastar cartão manualmente</p>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-3 text-xs">
+            <div class="flex items-center justify-between rounded-xl border border-sky-500/20 bg-sky-500/5 px-4 py-3">
+              <div>
+                <span class="font-display text-sm font-bold text-sky-400">FAZER</span>
+                <p class="text-slate-400">Pedido emitido, aguardando início da produção</p>
+              </div>
+              <span class="rounded-md bg-sky-500/15 px-2.5 py-1 font-bold tabular-nums text-sky-300">0%</span>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-xl border border-orange-500/25 bg-orange-500/10 px-4 py-3">
+              <div>
+                <span class="font-display text-sm font-bold text-orange-400">FAZENDO</span>
+                <p class="text-slate-400">Ao menos um setor em andamento ou concluído</p>
+              </div>
+              <span class="rounded-md bg-orange-500/20 px-2.5 py-1 font-bold tabular-nums text-orange-300">12,5% –
+                87,5%</span>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
+              <div>
+                <span class="font-display text-sm font-bold text-emerald-400">FEITO</span>
+                <p class="text-slate-400">Todos os 4 setores finalizados e prontos</p>
+              </div>
+              <span class="rounded-md bg-emerald-500/20 px-2.5 py-1 font-bold tabular-nums text-emerald-300">100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mais 3 Regras de Negócio essenciais -->
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <div class="sbm-card rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-4 text-base font-bold text-white">Prazos em Dias Úteis de Conde – PB</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            O cálculo de entrega desconsidera automaticamente sábados, domingos e feriados nacionais, da Paraíba e do
+            município de Conde. O semáforo avisa com antecedência quando uma OP está perto do prazo ou atrasada.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-4 text-base font-bold text-white">Controle por Perfil e Rastreabilidade</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            A TV da fábrica fica aberta apenas para visualização. Para criar ordens ou avançar setores, cada colaborador
+            usa seu login individual — e tudo fica registrado no histórico com nome, data e hora.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-4 text-base font-bold text-white">Identificação Visual na Tampa</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Peças com gravação personalizada exibem a logomarca do cliente direto no cartão da TV e da operação,
+            garantindo que a equipe de modelagem e fundição identifique o modelo certo logo de cara.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção 2: Demonstração Interativa (TV + PC + iPhone) -->
+  <section id="demonstracao" class="border-b border-white/5 bg-[#0a0c10] py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-400">
+            Demonstração Interativa
+          </span>
+          <h2 class="font-display mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Veja o sistema funcionando na <span class="text-gradient">TV, no PC e no iPhone</span>
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-slate-400">
+            Clique nos botões <strong class="text-slate-200">Modelagem, Fundição, Acabamento e Pintura</strong> no PC ou
+            no iPhone abaixo e veja o cartão atualizar o percentual e mudar de coluna na TV na mesma hora.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="selecionarVisao('todos')" id="btn-visao-todos"
+            class="visao-btn rounded-xl border border-orange-500/50 bg-orange-500/15 px-3.5 py-2 text-xs font-bold text-orange-300 transition">
+            Todas as Telas
+          </button>
+          <button type="button" onclick="selecionarVisao('tv')" id="btn-visao-tv"
+            class="visao-btn rounded-xl border border-white/10 bg-[#161922] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25">
+            Só TV da Fábrica
+          </button>
+          <button type="button" onclick="selecionarVisao('operacao')" id="btn-visao-operacao"
+            class="visao-btn rounded-xl border border-white/10 bg-[#161922] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25">
+            Só PC e iPhone
+          </button>
+          <button type="button" onclick="alternarOfflineTV()" id="btn-simular-offline"
+            class="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20">
+            Simular Queda de Internet na TV
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback em tempo real ao clicar -->
+      <div id="demo-feedback"
+        class="mt-5 hidden items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <span id="demo-feedback-texto"></span>
+        <button type="button" onclick="resetarSimulacao()"
+          class="ml-4 font-bold text-white underline underline-offset-2 hover:text-orange-300">
+          Restaurar exemplo inicial
+        </button>
+      </div>
+
+      <!-- 1. TV DO CHÃO DE FÁBRICA -->
+      <div id="bloco-tv" class="mt-8">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            1. Painel de Gestão à Vista (TV 50" a 55" no Galpão)
+          </span>
+          <span class="text-xs text-slate-400">Colunas automáticas: FAZER • FAZENDO • FEITO</span>
+        </div>
+
+        <!-- Moldura da Smart TV -->
+        <div class="tv-bezel rounded-2xl border-[10px] border-[#111318] bg-[#111318]">
+          <div class="overflow-hidden rounded-lg bg-slate-50 text-slate-900">
+            <!-- Header da TV -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+              <div class="flex items-center gap-3">
+                <img src="./logo-sbm.png" alt="SBM Fundição" class="h-9 w-auto object-contain" />
+                <div class="h-7 w-px bg-slate-200"></div>
+                <div>
+                  <p class="font-display text-lg font-extrabold leading-tight text-slate-900">Painel de Produção</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">ORDENS DE PRODUÇÃO EM
+                    TEMPO REAL</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="hidden text-xs font-medium text-slate-600 sm:inline">Seg, 14 de Dez de 2026</span>
+                <div class="hidden h-5 w-px bg-slate-200 sm:block"></div>
+                <span class="text-lg font-bold tabular-nums text-slate-900">14:35</span>
+                <div id="tv-badge-conexao"
+                  class="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-red-700">
+                  <span id="tv-dot-conexao" class="h-2 w-2 rounded-full bg-red-600 animate-live-dot"></span>
+                  <span id="tv-texto-conexao">AO VIVO</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 KPIs da TV -->
+            <div class="grid grid-cols-2 gap-3 px-5 py-3 sm:grid-cols-5">
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Total de
+                  OPs</span>
+                <span id="kpi-total" class="text-xl font-bold tabular-nums text-slate-900">4</span>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Em Produção</span>
+                <span id="kpi-fazendo" class="text-xl font-bold tabular-nums text-orange-600">2</span>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">A Iniciar</span>
+                <span id="kpi-fazer" class="text-xl font-bold tabular-nums text-sky-700">1</span>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Concluídas</span>
+                <span id="kpi-feito" class="text-xl font-bold tabular-nums text-emerald-600">1</span>
+              </div>
+              <div class="col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:col-span-1">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Atrasadas</span>
+                <span id="kpi-atrasadas" class="text-xl font-bold tabular-nums text-red-600">1</span>
+              </div>
+            </div>
+
+            <!-- 3 Colunas da TV -->
+            <div class="grid gap-4 px-5 pb-5 lg:grid-cols-3">
+              <div class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div class="flex items-center justify-between border-b border-sky-200 bg-sky-50 px-3 py-2 text-sky-900">
+                  <span class="text-xs font-bold uppercase tracking-wide">FAZER</span>
+                  <span id="tv-count-fazer"
+                    class="rounded bg-sky-100 px-2 py-0.5 text-xs font-bold tabular-nums">1</span>
+                </div>
+                <div id="tv-col-fazer" class="flex-1 space-y-2.5 bg-slate-50/50 p-2.5"></div>
+              </div>
+
+              <div class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div
+                  class="flex items-center justify-between border-b border-orange-200 bg-orange-50 px-3 py-2 text-orange-800">
+                  <span class="text-xs font-bold uppercase tracking-wide">FAZENDO</span>
+                  <span id="tv-count-fazendo"
+                    class="rounded bg-orange-100 px-2 py-0.5 text-xs font-bold tabular-nums">2</span>
+                </div>
+                <div id="tv-col-fazendo" class="flex-1 space-y-2.5 bg-slate-50/50 p-2.5"></div>
+              </div>
+
+              <div class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div
+                  class="flex items-center justify-between border-b border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800">
+                  <span class="text-xs font-bold uppercase tracking-wide">FEITO</span>
+                  <span id="tv-count-feito"
+                    class="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold tabular-nums">1</span>
+                </div>
+                <div id="tv-col-feito" class="flex-1 space-y-2.5 bg-slate-50/50 p-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. OPERAÇÃO NO PC + 3. OPERAÇÃO NO IPHONE -->
+      <div id="bloco-operacao" class="mt-12 grid items-start gap-10 lg:grid-cols-12">
+        <!-- 2A. Computador / Escritório ou Posto de Produção -->
+        <div class="min-w-0 lg:col-span-7 xl:col-span-8">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+              <span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span>
+              2. Tela de Operação no Computador (Escritório &amp; Líderes)
+            </span>
+            <span class="text-xs text-slate-400">Filtros, busca rápida, PDF e histórico</span>
+          </div>
+
+          <div class="desktop-bezel overflow-hidden rounded-2xl border border-white/10 bg-white text-slate-900">
+            <!-- Barra de janela moderna -->
+            <div class="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              <div
+                class="ml-3 flex flex-1 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-500">
+                <svg class="h-3 w-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span>kanban.sbmfundicao.com.br</span>
+              </div>
+            </div>
+
+            <!-- Topo do Sistema -->
+            <div class="border-b border-slate-200 bg-white px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <img src="./logo-sbm.png" alt="SBM" class="h-8 w-auto object-contain" />
+                  <div>
+                    <p class="text-sm font-bold text-slate-900">Operação Kanban</p>
+                    <p class="text-[11px] text-slate-500">Clique nos setores para atualizar a produção</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-medium text-slate-700">João
+                    Silva (Operador)</span>
+                  <button type="button"
+                    onclick="abrirModalInfo('Gestão de Feriados (Conde – PB)', 'Os feriados nacionais, estaduais da Paraíba e municipais de Conde ficam cadastrados no sistema para garantir a contagem real de dias úteis em cada OP.')"
+                    class="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Feriados
+                  </button>
+                  <button type="button" onclick="abrirModalNovaOP()"
+                    class="rounded bg-orange-600 px-2.5 py-1 font-bold text-white transition hover:bg-orange-700">
+                    + Nova OP
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filtros e Cards -->
+            <div class="space-y-4 bg-slate-50 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="filtrarPC('todas')"
+                    class="pc-filtro rounded-md border border-orange-300 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-900"
+                    data-filtro="todas">Todas</button>
+                  <button type="button" onclick="filtrarPC('em_producao')"
+                    class="pc-filtro rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    data-filtro="em_producao">Em Produção</button>
+                  <button type="button" onclick="filtrarPC('a_iniciar')"
+                    class="pc-filtro rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    data-filtro="a_iniciar">A Iniciar</button>
+                  <button type="button" onclick="filtrarPC('concluida')"
+                    class="pc-filtro rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    data-filtro="concluida">Concluídas</button>
+                </div>
+
+                <div class="relative min-w-[200px] flex-1 sm:max-w-[240px]">
+                  <input id="pc-busca" type="text" oninput="atualizarBuscaPC(this.value)"
+                    placeholder="Buscar OP, cliente ou peça..."
+                    class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div id="pc-grid-ops" class="grid gap-3 sm:grid-cols-2"></div>
+            </div>
+          </div>
+
+          <!-- Legenda prática abaixo do PC para equilibrar visualmente com o iPhone -->
+          <div class="mt-4 rounded-2xl border border-white/10 bg-[#161922] p-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-bold text-white">Cores dos setores:</span>
+              <span
+                class="rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1 font-semibold text-slate-200">Cinza =
+                Pendente (0%)</span>
+              <span
+                class="rounded-md border border-orange-500/40 bg-orange-600 px-2.5 py-1 font-semibold text-white">Laranja
+                = Em Andamento (+12,5%)</span>
+              <span
+                class="rounded-md border border-emerald-600/40 bg-emerald-700 px-2.5 py-1 font-semibold text-white">Verde
+                = Concluído (+25%)</span>
+            </div>
+            <p class="mt-2.5 text-xs text-slate-400">
+              Dica: filtre por status, busque um cliente no campo acima, clique em <strong
+                class="text-slate-200">Hist.</strong> / <strong class="text-slate-200">PDF</strong> ou emita uma <strong
+                class="text-slate-200">+ Nova OP</strong> — tudo atualiza a TV e o iPhone ao lado.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2B. iPhone Realista (Versão Mobile) -->
+        <div class="flex min-w-0 flex-col items-center lg:col-span-5 xl:col-span-4">
+          <div class="mb-3 w-full max-w-[332px] text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+              <span class="h-2.5 w-2.5 rounded-full bg-sky-400"></span>
+              3. Operação no iPhone (Chão de Fábrica)
+            </span>
+          </div>
+
+          <!-- Chassi iPhone Titanium -->
+          <div class="iphone-chassis select-none">
+            <!-- Botões laterais de hardware -->
+            <div class="iphone-btn-action" aria-hidden="true"></div>
+            <div class="iphone-btn-vol-up" aria-hidden="true"></div>
+            <div class="iphone-btn-vol-down" aria-hidden="true"></div>
+            <div class="iphone-btn-power" aria-hidden="true"></div>
+
+            <!-- Borda preta OLED -->
+            <div class="iphone-bezel">
+              <div class="iphone-speaker" aria-hidden="true"></div>
+              <!-- Tela do iPhone -->
+              <div class="iphone-screen text-slate-900">
+                <!-- Barra de Status iOS + Dynamic Island centralizada -->
+                <div class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-white px-3 pt-2.5 pb-2">
+                  <span
+                    class="text-center text-[12px] font-semibold tracking-tight tabular-nums text-slate-950">14:35</span>
+
+                  <div class="iphone-dynamic-island" aria-hidden="true">
+                    <div class="iphone-camera-lens"></div>
+                  </div>
+
+                  <!-- Sinal, 5G e Bateria iOS -->
+                  <div class="flex items-center justify-center gap-1.5 text-slate-950">
+                    <svg class="h-2.5 w-3.5" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+                      <rect x="0" y="8" width="3" height="4" rx="0.8" />
+                      <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.8" />
+                      <rect x="9" y="3" width="3" height="9" rx="0.8" />
+                      <rect x="13.5" y="0" width="3" height="12" rx="0.8" />
+                    </svg>
+                    <span class="text-[10px] font-bold tracking-tight">5G</span>
+                    <div class="flex items-center">
+                      <div
+                        class="flex h-[11px] w-[20px] items-center rounded-[3.5px] border border-slate-900/80 p-[1.5px]">
+                        <div class="h-full w-[82%] rounded-[1.5px] bg-slate-950"></div>
+                      </div>
+                      <div class="ml-[1px] h-[4px] w-[1.5px] rounded-r-full bg-slate-900/70"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Barra do App no iPhone -->
+                <div class="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
+                  <div class="flex items-center gap-2">
+                    <img src="./logo-sbm.png" alt="SBM" class="h-6 w-auto object-contain" />
+                    <div>
+                      <p class="text-xs font-extrabold leading-none text-slate-900">Operação</p>
+                      <p class="mt-0.5 text-[9px] font-medium text-slate-500">SBM Fundição</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="abrirModalNovaOP()"
+                    class="rounded-lg bg-orange-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm active:scale-95">
+                    + Nova OP
+                  </button>
+                </div>
+
+                <!-- Abas interativas do iPhone -->
+                <div
+                  class="flex shrink-0 gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold">
+                  <button type="button" onclick="filtrarMobile('todas')"
+                    class="mobile-filtro shrink-0 rounded-md border border-orange-300 bg-orange-50 px-2.5 py-1 font-bold text-orange-900"
+                    data-filtro="todas">Todas</button>
+                  <button type="button" onclick="filtrarMobile('em_producao')"
+                    class="mobile-filtro shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700"
+                    data-filtro="em_producao">Em Produção</button>
+                  <button type="button" onclick="filtrarMobile('a_iniciar')"
+                    class="mobile-filtro shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700"
+                    data-filtro="a_iniciar">A Iniciar</button>
+                  <button type="button" onclick="filtrarMobile('concluida')"
+                    class="mobile-filtro shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700"
+                    data-filtro="concluida">Feitas</button>
+                </div>
+
+                <!-- Lista rolável de OPs no iPhone -->
+                <div id="mobile-lista-ops" class="iphone-scroll flex-1 space-y-2.5 overflow-y-auto bg-slate-100/70 p-3">
+                </div>
+
+                <!-- Barra inferior iOS Safari + Home Indicator -->
+                <div class="shrink-0 border-t border-slate-200 bg-white/95 px-4 pt-2 pb-2 backdrop-blur">
+                  <div
+                    class="mx-auto mb-2 flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1 text-[10px] font-medium text-slate-500">
+                    <svg class="h-2.5 w-2.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                      stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>kanban.sbmfundicao.com.br</span>
+                  </div>
+                  <div class="mx-auto h-[4.5px] w-[116px] rounded-full bg-slate-900/85"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-center text-xs text-slate-400">
+            Toque nos setores dentro do iPhone para testar o uso no celular
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção 3: Funcionalidades do Sistema -->
+  <section id="funcionalidades" class="border-b border-white/5 bg-[#0f1117] py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-400">
+          Funcionalidades
+        </span>
+        <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Tudo o que a equipe precisa no <span class="text-gradient">dia a dia da fábrica</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+          Simples de operar para quem está na produção e completo para quem acompanha prazos, clientes e entregas.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">Logomarca na Tampa com Ctrl+V</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Copiou a logo do cliente? Basta colar direto no formulário da OP. Ela aparece em destaque na TV para evitar
+            qualquer dúvida na gravação da peça.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">Desenho Técnico em PDF na OP</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Anexe o projeto da peça direto na ordem de produção e abra no celular ou computador na hora, sem depender de
+            papel impresso no galpão.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">TV Sempre Visível, Mesmo Sem Internet</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            A TV da fundição atualiza sozinha em segundos. Se a internet oscilar, ela mantém as ordens e logos na tela
+            com o aviso da última atualização e reconecta sozinha.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">Busca Rápida e Filtros por Status</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Encontre qualquer pedido digitando o número da OP, nome do cliente ou peça, ou filtre rapidamente por Em
+            Produção, A Iniciar ou Concluídas.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">Histórico Completo de Alterações</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Cada avanço de etapa, edição de prazo ou anexo fica salvo em uma linha do tempo por OP, mostrando quem fez e
+            em qual horário.
+          </p>
+        </div>
+
+        <div class="sbm-card rounded-2xl p-6">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-600 to-orange-500 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display mt-5 text-lg font-bold text-white">Pensado para Celular e Chão de Fábrica</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Botões grandes, leitura clara à distância e interface limpa que funciona tão bem no iPhone dentro do galpão
+            quanto na tela do escritório.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção 4: Hospedagem na Nuvem AWS -->
+  <section id="nuvem-aws" class="bg-[#0a0c10] py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div
+        class="relative overflow-hidden rounded-3xl border border-orange-500/20 bg-gradient-to-br from-[#161922] via-[#12151d] to-[#0f1117] p-8 sm:p-12">
+        <div class="grid items-center gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-400">
+              Infraestrutura na Nuvem
+            </span>
+            <h2 class="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Hospedado na nuvem da <span class="text-gradient">Amazon Web Services (AWS)</span>
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+              O sistema funciona na mesma infraestrutura em nuvem usada por grandes indústrias e empresas do mundo
+              inteiro — sem precisar comprar servidor físico na fábrica nem contratar equipe de TI para manter máquinas
+              ligadas.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-slate-300">
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">Região São Paulo (baixa
+                demora)</span>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">Acesso criptografado</span>
+              <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">Disponível 24h por dia</span>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div class="rounded-2xl border border-white/10 bg-[#0a0c10]/70 p-5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+              </div>
+              <h3 class="font-display mt-3 text-base font-bold text-white">Acesso de Qualquer Lugar</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Acompanhe a produção da TV na fábrica em Conde, do escritório ou do celular na rua usando apenas o
+                navegador.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-[#0a0c10]/70 p-5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 class="font-display mt-3 text-base font-bold text-white">Estabilidade 24 Horas</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Data centers da AWS garantem funcionamento contínuo sem quedas por falta de energia ou computador
+                desligado.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-[#0a0c10]/70 p-5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                </svg>
+              </div>
+              <h3 class="font-display mt-3 text-base font-bold text-white">Backups Automáticos Diários</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Ordens de produção, PDFs de desenhos e logomarcas dos clientes ficam salvos com cópias automáticas todos
+                os dias.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-[#0a0c10]/70 p-5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <h3 class="font-display mt-3 text-base font-bold text-white">Segurança de Ponta a Ponta</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Conexão segura com certificado digital e acesso restrito por usuário e senha para proteger os dados da
+                fundição.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção 5: Banner CTA Contato (inspirado no exemplo enviado) -->
+  <section id="contato"
+    class="relative overflow-hidden border-t border-white/10 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#172554] py-14 sm:py-16">
+    <!-- Ondas decorativas sutis no fundo do banner -->
+    <div class="pointer-events-none absolute inset-0 opacity-30" aria-hidden="true">
+      <svg class="h-full w-full" preserveAspectRatio="none" viewBox="0 0 1200 320" fill="none">
+        <path d="M0 240 C 320 120, 680 300, 1200 90" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+        <path d="M0 290 C 420 160, 760 320, 1200 150" stroke="rgba(249,115,22,0.35)" stroke-width="2" />
+        <circle cx="960" cy="140" r="190" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="max-w-xl">
+        <h2 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          Quer conhecer o painel?
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+          Fale diretamente com <strong class="text-white">Pedro Henrique Ramos</strong> pelo WhatsApp para tirar dúvidas
+          sobre o sistema e a implantação na nuvem AWS.
+        </p>
+
+        <div class="mt-6 flex flex-col items-start gap-2.5">
+          <a href="https://wa.me/5583994159831?text=Ol%C3%A1%20Pedro!%20Gostaria%20de%20conhecer%20o%20painel%20Kanban%20SBM%20Fundi%C3%A7%C3%A3o."
+            target="_blank" rel="noopener"
+            class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-orange-600/30 transition hover:-translate-y-0.5 hover:shadow-orange-500/45">
+            Entrar em Contato
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa decorativa repetida -->
+  <div class="brand-strip-bg border-y border-orange-500/20 py-3.5">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 items-center justify-items-center gap-4 px-4 sm:grid-cols-4 sm:px-6">
+      <span class="font-display text-sm font-extrabold tracking-[0.16em] text-orange-200/80">SBM FUNDIÇÃO <span
+          class="text-orange-500">•</span></span>
+      <span class="font-display text-sm font-extrabold tracking-[0.16em] text-orange-200/80">SBM FUNDIÇÃO <span
+          class="text-orange-500">•</span></span>
+      <span class="font-display hidden text-sm font-extrabold tracking-[0.16em] text-orange-200/80 sm:inline">SBM
+        FUNDIÇÃO <span class="text-orange-500">•</span></span>
+      <span class="font-display hidden text-sm font-extrabold tracking-[0.16em] text-orange-200/80 sm:inline">SBM
+        FUNDIÇÃO <span class="text-orange-500">•</span></span>
+    </div>
+  </div>
+
+  <!-- Footer com grade escura, Sobre, Contato e Política de Privacidade -->
+  <footer class="footer-grid-bg border-t border-white/10 pt-14 pb-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid gap-10 md:grid-cols-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-white">Sobre o Sistema</p>
+          <div class="mt-2 h-px w-8 bg-orange-500/70"></div>
+          <p class="mt-4 max-w-xs text-xs leading-relaxed text-slate-400">
+            O Kanban SBM Fundição reúne ordens de produção, acompanhamento por setor (Modelagem, Fundição, Acabamento e
+            Pintura), prazos em dias úteis e painel da TV em uma única plataforma hospedada na nuvem AWS.
+          </p>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-white">Navegação</p>
+          <div class="mt-2 h-px w-8 bg-orange-500/70"></div>
+          <ul class="mt-4 space-y-2 text-xs text-slate-400">
+            <li><a href="#regras-negocio" class="transition hover:text-orange-400">Regras de Negócio</a></li>
+            <li><a href="#demonstracao" class="transition hover:text-orange-400">Demonstração ao Vivo</a></li>
+            <li><a href="#funcionalidades" class="transition hover:text-orange-400">Funcionalidades</a></li>
+            <li><a href="#nuvem-aws" class="transition hover:text-orange-400">Hospedagem na Nuvem AWS</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-white">Contato</p>
+          <div class="mt-2 h-px w-8 bg-orange-500/70"></div>
+          <ul class="mt-4 space-y-2 text-xs text-slate-400">
+            <li class="font-semibold text-slate-200">Pedro Henrique Ramos</li>
+            <li>
+              WhatsApp:
+              <a href="https://wa.me/5583994159831?text=Ol%C3%A1%20Pedro!%20Gostaria%20de%20saber%20mais%20sobre%20o%20Kanban%20SBM%20Fundi%C3%A7%C3%A3o."
+                target="_blank" rel="noopener" class="font-medium tabular-nums text-orange-400 hover:underline">
+                (83) 99415-9831
+              </a>
+            </li>
+            <li>Conde – Paraíba, Brasil</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 border-t border-white/10 pt-7 text-center text-xs text-slate-400">
+        <p>&copy; 2026 Kanban SBM Fundição. Todos os direitos reservados.</p>
+        <p class="mt-2">
+          <button type="button" onclick="abrirModalPrivacidade()"
+            class="font-medium text-slate-300 underline decoration-slate-500 underline-offset-4 transition hover:text-orange-400">
+            Política de Privacidade
+          </button>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botões Flutuantes (Voltar ao topo + WhatsApp) -->
+  <div class="fixed right-5 bottom-5 z-40 flex flex-col items-center gap-3">
+    <button type="button" onclick="voltarAoTopo()" aria-label="Voltar ao topo" title="Voltar ao topo"
+      class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#1c202a]/90 text-slate-200 shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:border-orange-500/60 hover:text-white">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
+
+    <a href="https://wa.me/5583994159831?text=Ol%C3%A1%20Pedro!%20Gostaria%20de%20conhecer%20o%20sistema%20Kanban%20SBM%20Fundi%C3%A7%C3%A3o."
+      target="_blank" rel="noopener" aria-label="Falar pelo WhatsApp com Pedro Henrique Ramos"
+      title="Falar com Pedro Henrique Ramos — (83) 99415-9831"
+      class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-600/35 transition hover:scale-105 hover:bg-emerald-400">
+      <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.24-6.2-3.51-8.42zm-8.46 18.35h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.22-3.7.97.99-3.6-.24-.37a9.9 9.9 0 01-1.52-5.27c0-5.47 4.46-9.92 9.94-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 012.91 7.01c0 5.47-4.46 9.92-9.98 9.92zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" />
+      </svg>
+    </a>
+  </div>
+
+  <!-- Modal leve da Demonstração e Política de Privacidade -->
+  <div id="demo-modal" onclick="clicarForaModal(event)"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span id="demo-modal-tag" class="text-[10px] font-bold uppercase tracking-wider text-orange-600">Prévia do
+            Sistema</span>
+          <h3 id="demo-modal-titulo" class="font-display text-lg font-extrabold text-slate-900"></h3>
+        </div>
+        <button type="button" onclick="fecharModal()"
+          class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Fechar">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="demo-modal-corpo" class="mt-4 max-h-[70vh] overflow-y-auto pr-1 text-sm text-slate-600"></div>
+      <div class="mt-5 flex justify-end">
+        <button type="button" onclick="fecharModal()"
+          class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica interativa da simulação -->
+  <script>
+    const SETORES = [
+      { chave: "modelagem", nome: "Modelagem" },
+      { chave: "fusao", nome: "Fundição" },
+      { chave: "acabamento", nome: "Acabamento" },
+      { chave: "pintura", nome: "Pintura" },
+    ];
+
+    const OPS_INICIAIS = [
+      {
+        id: 1,
+        codigo: "OP-0014",
+        cliente: "Energisa Paraíba",
+        pecas: "TAMPÃO T-80 REFORÇADO (12 un.), ARO DE FERRO (12 un.)",
+        entrega: "16/12/2026",
+        prazoTexto: "2 dias úteis restantes",
+        prazoCor: "bg-amber-50 text-amber-800 border-amber-200",
+        atrasada: false,
+        temLogo: true,
+        temPdf: true,
+        etapas: { modelagem: "concluido", fusao: "em_andamento", acabamento: "pendente", pintura: "pendente" },
+        historico: [
+          "14/12 14:10 • João Silva iniciou Fundição",
+          "14/12 09:20 • Carlos Souza concluiu Modelagem",
+          "13/12 16:00 • Admin criou a OP com desenho PDF e logo",
+        ],
+      },
+      {
+        id: 2,
+        codigo: "OP-0011",
+        cliente: "Construtora Atlântico",
+        pecas: "GRELHA DRENAGEM 500x1000 (18 un.)",
+        entrega: "11/12/2026",
+        prazoTexto: "Atrasada (1 dia útil)",
+        prazoCor: "bg-red-50 text-red-700 border-red-200",
+        atrasada: true,
+        temLogo: false,
+        temPdf: true,
+        etapas: { modelagem: "concluido", fusao: "concluido", acabamento: "em_andamento", pintura: "pendente" },
+        historico: [
+          "14/12 11:05 • Marcos Lima iniciou Acabamento",
+          "12/12 15:40 • João Silva concluiu Fundição",
+        ],
+      },
+      {
+        id: 3,
+        codigo: "OP-0015",
+        cliente: "Prefeitura de Conde",
+        pecas: "GRELHA ARTICULADA SBM-600 (20 un.)",
+        entrega: "21/12/2026",
+        prazoTexto: "5 dias úteis restantes",
+        prazoCor: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        atrasada: false,
+        temLogo: false,
+        temPdf: true,
+        etapas: { modelagem: "pendente", fusao: "pendente", acabamento: "pendente", pintura: "pendente" },
+        historico: [
+          "14/12 08:15 • Admin emitiu OP-0015",
+        ],
+      },
+      {
+        id: 4,
+        codigo: "OP-0012",
+        cliente: "Cagepa",
+        pecas: "TAMPÃO SBM-600 ESGOTO (30 un.)",
+        entrega: "11/12/2026",
+        prazoTexto: "Concluída",
+        prazoCor: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        atrasada: false,
+        temLogo: true,
+        temPdf: false,
+        etapas: { modelagem: "concluido", fusao: "concluido", acabamento: "concluido", pintura: "concluido" },
+        historico: [
+          "11/12 16:30 • João Silva concluiu Pintura (100%)",
+          "11/12 10:15 • Marcos Lima concluiu Acabamento",
+        ],
+      },
+    ];
+
+    let ESTADO_OPS = JSON.parse(JSON.stringify(OPS_INICIAIS));
+    let filtroAtualPC = "todas";
+    let filtroAtualMobile = "todas";
+    let buscaAtualPC = "";
+    let tvOffline = false;
+    let proximoId = 5;
+
+    function calcularOP(op) {
+      const valores = Object.values(op.etapas);
+      let pontos = 0;
+      for (const s of valores) {
+        if (s === "concluido") pontos += 25;
+        else if (s === "em_andamento") pontos += 12.5;
+      }
+      const todasConcluidas = valores.every((s) => s === "concluido");
+      const todasPendentes = valores.every((s) => s === "pendente");
+      const statusMacro = todasConcluidas ? "concluida" : todasPendentes ? "a_iniciar" : "em_producao";
+      return { avanco: pontos, statusMacro };
+    }
+
+    function proximoStatus(atual) {
+      if (atual === "pendente") return "em_andamento";
+      if (atual === "em_andamento") return "concluido";
+      return "pendente";
+    }
+
+    function nomeStatus(status) {
+      if (status === "concluido") return "Concluído";
+      if (status === "em_andamento") return "Em Andamento";
+      return "Pendente";
+    }
+
+    function classeEtapa(status) {
+      if (status === "concluido") return "border-emerald-700 bg-emerald-700 text-white";
+      if (status === "em_andamento") return "border-orange-600 bg-orange-600 text-white";
+      return "border-slate-300 bg-slate-100 text-slate-700";
+    }
+
+    function estiloMacro(macro, atrasada) {
+      if (macro === "concluida") {
+        return {
+          barra: "bg-emerald-500",
+          codigo: "border-emerald-200 bg-emerald-50 text-emerald-900",
+          prog: "bg-emerald-600",
+        };
+      }
+      if (atrasada) {
+        return {
+          barra: "bg-red-500",
+          codigo: "border-red-200 bg-red-50 text-red-900",
+          prog: "bg-red-600",
+        };
+      }
+      if (macro === "em_producao") {
+        return {
+          barra: "bg-orange-500",
+          codigo: "border-orange-200 bg-orange-50 text-orange-900",
+          prog: "bg-orange-600",
+        };
+      }
+      return {
+        barra: "bg-sky-400",
+        codigo: "border-sky-200 bg-sky-50 text-sky-900",
+        prog: "bg-slate-500",
+      };
+    }
+
+    function avancarEtapaDemo(opId, setor, origem) {
+      const op = ESTADO_OPS.find((item) => item.id === opId);
+      if (!op) return;
+      const novo = proximoStatus(op.etapas[setor]);
+      op.etapas[setor] = novo;
+      const setorInfo = SETORES.find((s) => s.chave === setor);
+      const { avanco, statusMacro } = calcularOP(op);
+
+      op.historico.unshift(`Agora • Operador (${origem}) marcou ${setorInfo.nome} como ${nomeStatus(novo)}`);
+
+      const colNome = statusMacro === "a_iniciar" ? "FAZER" : statusMacro === "em_producao" ? "FAZENDO" : "FEITO";
+      const fb = document.getElementById("demo-feedback");
+      const fbTxt = document.getElementById("demo-feedback-texto");
+      fb.classList.remove("hidden");
+      fb.classList.add("flex");
+      fbTxt.textContent = `${op.codigo} (${op.cliente}): ${setorInfo.nome} agora está "${nomeStatus(novo)}" • Progresso ${String(avanco).replace(".", ",")}% • Coluna na TV: ${colNome}.`;
+
+      renderizarTudo();
+    }
+
+    function resetarSimulacao() {
+      ESTADO_OPS = JSON.parse(JSON.stringify(OPS_INICIAIS));
+      proximoId = 5;
+      document.getElementById("demo-feedback").classList.add("hidden");
+      document.getElementById("demo-feedback").classList.remove("flex");
+      renderizarTudo();
+    }
+
+    function logoSVGCliente(cliente) {
+      const sigla = cliente.split(" ")[0].toUpperCase().slice(0, 8);
+      return `
+        <div class="flex flex-col items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-center">
+          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-orange-600 text-[10px] font-extrabold text-white">${sigla.slice(0, 2)}</div>
+          <span class="mt-1 text-[9px] font-bold tracking-wider text-slate-700">${sigla}</span>
+        </div>
+      `;
+    }
+
+    function cardTVHtml(op) {
+      const { avanco, statusMacro } = calcularOP(op);
+      const isAtrasada = op.atrasada && statusMacro !== "concluida";
+      const est = estiloMacro(statusMacro, isAtrasada);
+      const mostrarProg = statusMacro !== "a_iniciar";
+      const mostrarSetores = statusMacro === "em_producao";
+      const textoPrazo = statusMacro === "concluida" ? "Concluída" : op.prazoTexto;
+      const corPrazo = statusMacro === "concluida" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : op.prazoCor;
+
+      return `
+        <article class="flex overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
+          <div class="w-1.5 shrink-0 ${est.barra}"></div>
+          <div class="flex min-w-0 flex-1 flex-col gap-2 p-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-2">
+                <span class="rounded border px-1.5 py-0.5 text-xs font-bold tabular-nums ${est.codigo}">${op.codigo}</span>
+                ${mostrarProg ? `
+                  <div class="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
+                    <div class="h-full rounded-full ${est.prog}" style="width:${avanco}%"></div>
+                  </div>
+                  <span class="text-xs font-bold tabular-nums text-slate-800">${String(avanco).replace(".", ",")}%</span>
+                ` : ""}
+              </div>
+              <div class="flex items-center gap-1">
+                ${op.temPdf ? `<span class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">PDF</span>` : ""}
+                <span class="rounded border px-1.5 py-0.5 text-[10px] font-semibold ${corPrazo}">${textoPrazo}</span>
+              </div>
+            </div>
+
+            <div class="${op.temLogo ? "grid grid-cols-5 items-center gap-2" : "space-y-0.5"} text-xs">
+              <div class="${op.temLogo ? "col-span-3" : ""} space-y-0.5">
+                <p><span class="text-slate-500">Cliente:</span> <strong class="text-slate-900">${op.cliente}</strong></p>
+                <p class="text-[11px] leading-snug text-slate-700"><span class="text-slate-500">Peças:</span> ${op.pecas}</p>
+                <p class="text-[11px] text-slate-800"><span class="text-slate-500">Entrega:</span> <strong class="tabular-nums">${op.entrega}</strong></p>
+              </div>
+              ${op.temLogo ? `<div class="col-span-2">${logoSVGCliente(op.cliente)}</div>` : ""}
+            </div>
+
+            ${mostrarSetores ? `
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                ${SETORES.map((s) => `<span class="rounded border px-1.5 py-0.5 text-[10px] font-semibold ${classeEtapa(op.etapas[s.chave])}">${s.nome}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function cardOperacaoHtml(op, compacto) {
+      const { avanco, statusMacro } = calcularOP(op);
+      const isAtrasada = op.atrasada && statusMacro !== "concluida";
+      const est = estiloMacro(statusMacro, isAtrasada);
+      const mostrarProg = statusMacro !== "a_iniciar";
+      const textoPrazo = statusMacro === "concluida" ? "Concluída" : op.prazoTexto;
+      const corPrazo = statusMacro === "concluida" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : op.prazoCor;
+      const origem = compacto ? "iPhone" : "PC";
+
+      return `
+        <article class="flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="w-1.5 shrink-0 ${est.barra}"></div>
+          <div class="flex min-w-0 flex-1 flex-col gap-2 ${compacto ? "p-2.5" : "p-3"}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="rounded border px-2 py-0.5 text-xs font-bold tabular-nums ${est.codigo}">${op.codigo}</span>
+                ${op.temLogo ? `<span class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">${compacto ? "Logo" : "Logo na Tampa"}</span>` : ""}
+              </div>
+              <div class="flex items-center gap-1 text-[10px] text-slate-600">
+                <button type="button" onclick="verHistorico(${op.id})" class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-semibold transition hover:bg-slate-100">Hist.</button>
+                ${op.temPdf ? `<button type="button" onclick="verPdf(${op.id})" class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-semibold transition hover:bg-slate-100">PDF</button>` : ""}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded border px-2 py-0.5 text-[10px] font-semibold ${corPrazo}">${textoPrazo}</span>
+              ${mostrarProg ? `
+                <div class="flex items-center gap-1.5">
+                  <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+                    <div class="h-full rounded-full ${est.prog}" style="width:${avanco}%"></div>
+                  </div>
+                  <span class="text-xs font-bold tabular-nums text-slate-800">${String(avanco).replace(".", ",")}%</span>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="space-y-0.5 text-xs">
+              <p><span class="text-slate-500">Cliente:</span> <strong class="text-slate-900">${op.cliente}</strong></p>
+              <p class="text-[11px] leading-snug text-slate-700"><span class="text-slate-500">Peças:</span> ${op.pecas}</p>
+              <p class="text-[11px] text-slate-800"><span class="text-slate-500">Entrega:</span> <strong class="tabular-nums">${op.entrega}</strong></p>
+            </div>
+
+            <div class="grid ${compacto ? "grid-cols-2" : "grid-cols-2 sm:flex sm:flex-wrap"} gap-1.5 pt-1">
+              ${SETORES.map((s) => `
+                <button type="button"
+                        onclick="avancarEtapaDemo(${op.id}, '${s.chave}', '${origem}')"
+                        title="Toque para avançar ${s.nome}"
+                        class="min-h-8 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:brightness-95 active:scale-95 ${classeEtapa(op.etapas[s.chave])}">
+                  ${s.nome}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderizarTudo() {
+      const fazer = [];
+      const fazendo = [];
+      const feito = [];
+      let atrasadas = 0;
+
+      for (const op of ESTADO_OPS) {
+        const { statusMacro } = calcularOP(op);
+        if (op.atrasada && statusMacro !== "concluida") atrasadas++;
+        if (statusMacro === "a_iniciar") fazer.push(op);
+        else if (statusMacro === "em_producao") fazendo.push(op);
+        else feito.push(op);
+      }
+
+      document.getElementById("kpi-total").textContent = ESTADO_OPS.length;
+      document.getElementById("kpi-fazer").textContent = fazer.length;
+      document.getElementById("kpi-fazendo").textContent = fazendo.length;
+      document.getElementById("kpi-feito").textContent = feito.length;
+      document.getElementById("kpi-atrasadas").textContent = atrasadas;
+
+      document.getElementById("tv-count-fazer").textContent = fazer.length;
+      document.getElementById("tv-count-fazendo").textContent = fazendo.length;
+      document.getElementById("tv-count-feito").textContent = feito.length;
+
+      document.getElementById("tv-col-fazer").innerHTML = fazer.length
+        ? fazer.map(cardTVHtml).join("")
+        : '<p class="py-6 text-center text-xs text-slate-400">Nenhuma OP aguardando início.</p>';
+      document.getElementById("tv-col-fazendo").innerHTML = fazendo.length
+        ? fazendo.map(cardTVHtml).join("")
+        : '<p class="py-6 text-center text-xs text-slate-400">Nenhuma OP em produção.</p>';
+      document.getElementById("tv-col-feito").innerHTML = feito.length
+        ? feito.map(cardTVHtml).join("")
+        : '<p class="py-6 text-center text-xs text-slate-400">Nenhuma OP concluída.</p>';
+
+      const termo = buscaAtualPC.trim().toLowerCase();
+      const filtradasPC = ESTADO_OPS.filter((op) => {
+        const matchFiltro = filtroAtualPC === "todas" || calcularOP(op).statusMacro === filtroAtualPC;
+        const matchBusca = !termo ||
+          op.codigo.toLowerCase().includes(termo) ||
+          op.cliente.toLowerCase().includes(termo) ||
+          op.pecas.toLowerCase().includes(termo);
+        return matchFiltro && matchBusca;
+      });
+
+      document.getElementById("pc-grid-ops").innerHTML = filtradasPC.length
+        ? filtradasPC.map((op) => cardOperacaoHtml(op, false)).join("")
+        : '<p class="col-span-2 py-8 text-center text-xs text-slate-400">Nenhuma OP encontrada para este filtro.</p>';
+
+      const filtradasMobile = ESTADO_OPS.filter((op) => {
+        return filtroAtualMobile === "todas" || calcularOP(op).statusMacro === filtroAtualMobile;
+      });
+      document.getElementById("mobile-lista-ops").innerHTML = filtradasMobile.length
+        ? filtradasMobile.map((op) => cardOperacaoHtml(op, true)).join("")
+        : '<p class="py-8 text-center text-xs text-slate-400">Nenhuma OP neste status.</p>';
+    }
+
+    function filtrarPC(filtro) {
+      filtroAtualPC = filtro;
+      document.querySelectorAll(".pc-filtro").forEach((btn) => {
+        const ativo = btn.dataset.filtro === filtro;
+        btn.className = ativo
+          ? "pc-filtro rounded-md border border-orange-300 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-900"
+          : "pc-filtro rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100";
+      });
+      renderizarTudo();
+    }
+
+    function filtrarMobile(filtro) {
+      filtroAtualMobile = filtro;
+      document.querySelectorAll(".mobile-filtro").forEach((btn) => {
+        const ativo = btn.dataset.filtro === filtro;
+        btn.className = ativo
+          ? "mobile-filtro shrink-0 rounded-md border border-orange-300 bg-orange-50 px-2.5 py-1 font-bold text-orange-900"
+          : "mobile-filtro shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700";
+      });
+      renderizarTudo();
+    }
+
+    function atualizarBuscaPC(valor) {
+      buscaAtualPC = valor;
+      renderizarTudo();
+    }
+
+    function selecionarVisao(modo) {
+      const blocoTV = document.getElementById("bloco-tv");
+      const blocoOp = document.getElementById("bloco-operacao");
+      blocoTV.classList.toggle("hidden", modo === "operacao");
+      blocoOp.classList.toggle("hidden", modo === "tv");
+
+      document.querySelectorAll(".visao-btn").forEach((b) => {
+        b.className = "visao-btn rounded-xl border border-white/10 bg-[#161922] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25";
+      });
+      const ativo = document.getElementById(`btn-visao-${modo}`);
+      if (ativo) {
+        ativo.className = "visao-btn rounded-xl border border-orange-500/50 bg-orange-500/15 px-3.5 py-2 text-xs font-bold text-orange-300 transition";
+      }
+    }
+
+    function alternarOfflineTV() {
+      tvOffline = !tvOffline;
+      const badge = document.getElementById("tv-badge-conexao");
+      const dot = document.getElementById("tv-dot-conexao");
+      const txt = document.getElementById("tv-texto-conexao");
+      const btn = document.getElementById("btn-simular-offline");
+
+      if (tvOffline) {
+        badge.className = "inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-amber-900";
+        dot.className = "h-2 w-2 rounded-full bg-amber-500";
+        txt.textContent = "OFFLINE (última att: 14:35)";
+        btn.textContent = "Restaurar Internet na TV";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-red-700";
+        dot.className = "h-2 w-2 rounded-full bg-red-600 animate-live-dot";
+        txt.textContent = "AO VIVO";
+        btn.textContent = "Simular Queda de Internet na TV";
+      }
+    }
+
+    function abrirModalInfo(titulo, html, tag = "Prévia do Sistema") {
+      document.getElementById("demo-modal-tag").textContent = tag;
+      document.getElementById("demo-modal-titulo").textContent = titulo;
+      document.getElementById("demo-modal-corpo").innerHTML = html;
+      const modal = document.getElementById("demo-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function abrirModalPrivacidade() {
+      abrirModalInfo(
+        "Política de Privacidade — Kanban SBM Fundição",
+        `<div class="space-y-4 text-xs leading-relaxed text-slate-700">
+           <p>
+             Esta Política de Privacidade descreve como o sistema <strong>Kanban SBM Fundição</strong> trata as informações operacionais e os dados de acesso dos colaboradores autorizados, em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
+           </p>
+           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+             <h4 class="font-bold text-slate-900">1. Dados Coletados e Finalidade</h4>
+             <p class="mt-1">
+               São registrados apenas os dados necessários para o funcionamento seguro da produção: nome e usuário de acesso do operador/administrador, registros de alteração de etapas (Modelagem, Fundição, Acabamento e Pintura), data/hora das ações e anexos vinculados às Ordens de Produção (desenhos técnicos em PDF e logomarcas dos clientes).
+             </p>
+           </div>
+           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+             <h4 class="font-bold text-slate-900">2. Armazenamento e Segurança na Nuvem AWS</h4>
+             <p class="mt-1">
+               Todas as informações e arquivos ficam armazenados na nuvem da <strong>Amazon Web Services (AWS)</strong> em ambiente restrito, com acesso autenticado por usuário e senha, transmissão criptografada e cópias de segurança diárias automáticas.
+             </p>
+           </div>
+           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+             <h4 class="font-bold text-slate-900">3. Compartilhamento e Retenção</h4>
+             <p class="mt-1">
+               Os dados são de uso exclusivo da operação interna da SBM Fundição e não são comercializados ou compartilhados com terceiros externos. Os registros permanecem guardados apenas pelo período necessário para o acompanhamento produtivo e auditoria interna.
+             </p>
+           </div>
+           <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5">
+             <h4 class="font-bold text-slate-900">4. Contato e Direitos do Titular</h4>
+             <p class="mt-1">
+               Para solicitar atualização, esclarecimento ou remoção de dados de acesso, fale diretamente com o responsável técnico <strong>Pedro Henrique Ramos</strong> pelo WhatsApp <a href="https://wa.me/5583994159831" target="_blank" rel="noopener" class="font-bold text-orange-700 underline">(83) 99415-9831</a>.
+             </p>
+           </div>
+           <p class="text-[11px] text-slate-500">Última atualização: Dezembro de 2026 • Conde – PB.</p>
+         </div>`,
+        "Privacidade & Proteção de Dados"
+      );
+    }
+
+    function fecharModal() {
+      const modal = document.getElementById("demo-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verHistorico(opId) {
+      const op = ESTADO_OPS.find((item) => item.id === opId);
+      if (!op) return;
+      const itens = op.historico.map((h) => `<li class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">${h}</li>`).join("");
+      abrirModalInfo(`Histórico da ${op.codigo} — ${op.cliente}`, `<ul class="space-y-2">${itens}</ul>`);
+    }
+
+    function verPdf(opId) {
+      const op = ESTADO_OPS.find((item) => item.id === opId);
+      if (!op) return;
+      abrirModalInfo(
+        `Desenho Técnico — ${op.codigo}`,
+        `<div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+           <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Visualizador Integrado de PDF</p>
+           <p class="mt-2 font-semibold text-slate-900">${op.pecas}</p>
+           <p class="mt-1 text-xs text-slate-600">Cliente: ${op.cliente}</p>
+           <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-white p-5 text-xs text-slate-500">
+             No sistema real, o desenho técnico anexado abre aqui direto no navegador do computador ou iPhone, sem precisar baixar arquivos soltos.
+           </div>
+         </div>`
+      );
+    }
+
+    function abrirModalNovaOP() {
+      abrirModalInfo(
+        "Emitir Nova Ordem de Produção",
+        `<div class="space-y-3 text-xs">
+           <p class="text-slate-600">Adicione uma OP de teste para vê-la aparecer na hora na coluna <strong>FAZER</strong> da TV, no PC e no iPhone:</p>
+           <input id="nova-op-cliente" type="text" value="SAAE Litoral" placeholder="Nome do cliente" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-orange-500 focus:outline-none" />
+           <input id="nova-op-pecas" type="text" value="TAMPÃO FERRO FUNDIDO 600mm (15 un.)" placeholder="Peças e quantidade" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-orange-500 focus:outline-none" />
+           <button type="button" onclick="criarOPTeste()" class="w-full rounded-lg bg-orange-600 py-2.5 text-xs font-bold text-white transition hover:bg-orange-700">
+             Emitir OP Agora
+           </button>
+         </div>`
+      );
+    }
+
+    function criarOPTeste() {
+      const cliente = (document.getElementById("nova-op-cliente").value || "Cliente Teste").trim();
+      const pecas = (document.getElementById("nova-op-pecas").value || "PEÇA SOB MEDIDA (10 un.)").trim();
+      const numero = 15 + proximoId - 4;
+      ESTADO_OPS.unshift({
+        id: proximoId++,
+        codigo: `OP-00${numero}`,
+        cliente,
+        pecas,
+        entrega: "22/12/2026",
+        prazoTexto: "6 dias úteis restantes",
+        prazoCor: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        atrasada: false,
+        temLogo: true,
+        temPdf: true,
+        etapas: { modelagem: "pendente", fusao: "pendente", acabamento: "pendente", pintura: "pendente" },
+        historico: [`Agora • Nova OP emitida para ${cliente}`],
+      });
+      fecharModal();
+      renderizarTudo();
+    }
+
+    function voltarAoTopo() {
+      if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function clicarForaModal(event) {
+      if (event && event.target === event.currentTarget) {
+        fecharModal();
+      }
+    }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") fecharModal();
+      });
+    }
+
+    renderizarTudo();
+  </script>
+</body>
+
+</html>
